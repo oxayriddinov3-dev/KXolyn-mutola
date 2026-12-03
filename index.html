@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mutolaa — Elektron va Audio Kitoblar Platformasi</title>
+    <style>
+        :root {
+            --bg-main: #0f0f11;
+            --bg-sidebar: #161619;
+            --bg-card: #1e1e24;
+            --bg-hover: #27272f;
+            --accent: #f97316;
+            --accent-hover: #ea580c;
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --border: #27272a;
+        }
+
+        body.light-mode {
+            --bg-main: #f8fafc;
+            --bg-sidebar: #ffffff;
+            --bg-card: #ffffff;
+            --bg-hover: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            transition: background 0.25s, color 0.25s;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 265px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: fixed;
+            height: 100vh;
+            z-index: 50;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 18px;
+            padding: 0 8px;
+        }
+
+        .logo-icon {
+            background: var(--accent);
+            color: #fff;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-main);
+            margin-bottom: 16px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-box:focus {
+            border-color: var(--accent);
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-item {
+            padding: 11px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: 0.2s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: var(--bg-hover);
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            border-left: 3px solid var(--accent);
+        }
+
+        .upload-btn {
+            width: 100%;
+            margin-top: 14px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px dashed var(--accent);
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .upload-btn:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .sidebar-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .premium-btn {
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            font-size: 14px;
+            box-shadow: 0 4px 14px rgba(249, 115, 22, 0.3);
+        }
+
+        .theme-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 265px;
+            flex: 1;
+            padding: 28px 36px 100px;
+        }
+
+        .header-banner {
+            background: linear-gradient(120deg, #ea580c, #9a3412);
+            border-radius: 18px;
+            padding: 24px 28px;
+            color: white;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-banner h1 {
+            font-size: 23px;
+            margin-bottom: 6px;
+        }
+
+        .header-banner p {
+            font-size: 14px;
+            opacity: 0.92;
+            max-width: 560px;
+        }
+
+        .stats-pill {
+            background: rgba(0, 0, 0, 0.28);
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .categories {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .cat-chip {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .cat-chip.active, .cat-chip:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+            gap: 22px;
+        }
+
+        .book-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .book-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+        }
+
+        .book-cover {
+            height: 255px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 12px;
+            color: white;
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 -70px 60px rgba(0,0,0,0.55);
+        }
+
+        .cover-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        .cover-overlay {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .cover-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cover-brand {
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(0,0,0,0.55);
+            padding: 3px 8px;
+            border-radius: 6px;
+            backdrop-filter: blur(4px);
+        }
+
+        .badge {
+            background: rgba(0, 0, 0, 0.65);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .cover-title {
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.25;
+            text-transform: uppercase;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+        }
+
+        .cover-author {
+            font-size: 12px;
+            opacity: 0.95;
+            margin-top: 3px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+        }
+
+        .book-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 3px;
+            line-height: 1.3;
+        }
+
+        .book-author {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .book-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-read {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-read:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-audio {
+            background: var(--bg-hover);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            max-width: 40px;
+        }
+
+        /* Reader & Upload Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            width: 100%;
+            max-width: 860px;
+            max-height: 90vh;
+            border-radius: 18px;
+            padding: 24px;
+            overflow-y: auto;
+            position: relative;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .modal-content.paper-sepia {
+            background: #f4ecd8;
+            color: #3b2f2f;
+        }
+
+        .modal-content.paper-light {
+            background: #ffffff;
+            color: #111827;
+        }
+
+        .reader-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: rgba(128,128,128,0.12);
+            border-radius: 12px;
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            padding: 6px 11px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-main);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .tool-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            background: var(--bg-hover);
+            color: var(--text-main);
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .reader-text {
+            margin-top: 18px;
+            line-height: 1.9;
+            font-size: 18px;
+            white-space: pre-line;
+        }
+
+        .pdf-frame {
+            width: 100%;
+            height: 65vh;
+            border: none;
+            border-radius: 12px;
+            margin-top: 14px;
+        }
+
+        /* Add Chapter / File Form */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        .form-textarea {
+            min-height: 140px;
+            resize: vertical;
+        }
+
+        /* Bottom Audio Player */
+        .audio-bar {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 265px;
+            right: 0;
+            background: var(--bg-sidebar);
+            border-top: 1px solid var(--border);
+            padding: 14px 32px;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 90;
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .play-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .progress-wrap {
+            flex: 1;
+            max-width: 400px;
+            margin: 0 20px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+            body {
+                flex-direction: column;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            .audio-bar {
+                left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Chap Yon Menyu -->
+    <aside class="sidebar">
+        <div>
+            <div class="logo">
+                <div class="logo-icon">📖</div>
+                <span>mutolaa</span>
+            </div>
+            <input type="text" class="search-box" id="searchInput" placeholder="Kitob yoki muallifni izlang..." oninput="filterBooks()">
+            <ul class="nav-menu">
+                <li class="nav-item active" onclick="setTab('all', this)">🏠 Asosiy sahifa</li>
+                <li class="nav-item" onclick="setTab('saved', this)">🔖 Mutolaaxona (<span id="savedCount">0</span>)</li>
+                <li class="nav-item" onclick="setTab('audio', this)">🎧 Audio kitoblar</li>
+                <li class="nav-item" onclick="setTab('marra', this)">🏆 Marra (Statistika)</li>
+            </ul>
+
+            <button class="upload-btn" onclick="openUploadModal()">📂 + Kitob / PDF / MP3 yuklash</button>
+        </div>
+
+        <div class="sidebar-footer">
+            <button class="premium-btn" onclick="alert('Mutolaa Premium: Barcha kitoblar, PDF va audio asarlarga cheksiz kirish!')">✨ Mutolaa Premium</button>
+            <div class="theme-toggle" onclick="toggleTheme()">
+                <span id="themeLabel">🌙 Tungi rejim</span>
+                <span>⇄</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Asosiy Kontent -->
+    <main class="main-content">
+        <div class="header-banner">
+            <div>
+                <h1>Bilim va tafakkur olamiga xush kelibsiz!</h1>
+                <p>O‘zbek va jahon adabiyotining eng sara asarlarini bobma-bob o‘qing, o‘zingizdagi PDF/TXT kitoblarni yuklang va audio tinglang.</p>
+            </div>
+            <div class="stats-pill">📚 Jami: <span id="totalBooksCount">34</span> ta kitob</div>
+        </div>
+
+        <div class="categories">
+            <button class="cat-chip active" onclick="filterCategory('Barchasi', this)">Barchasi</button>
+            <button class="cat-chip" onclick="filterCategory('Badiiy', this)">Badiiy adabiyot</button>
+            <button class="cat-chip" onclick="filterCategory('Biznes', this)">Biznes va Rivojlanish</button>
+            <button class="cat-chip" onclick="filterCategory('She’riyat', this)">She’riyat</button>
+            <button class="cat-chip" onclick="filterCategory('Tarix', this)">Tarixiy</button>
+            <button class="cat-chip" onclick="filterCategory('Ilmiy-ommabop', this)">Ilmiy va Psixologiya</button>
+        </div>
+
+        <div class="books-grid" id="booksGrid"></div>
+    </main>
+
+    <!-- Kitob O‘qish Oynasi (Reader) -->
+    <div class="modal" id="readerModal">
+        <div class="modal-content" id="readerContentBox">
+            <button class="close-modal" onclick="closeReader()">✕</button>
+            <h2 id="modalTitle">Kitob nomi</h2>
+            <p id="modalAuthor" style="opacity: 0.75; margin-top: 4px; font-size: 14px;">Muallif</p>
+
+            <!-- O'qish sozlamalari va boblar paneli -->
+            <div class="reader-toolbar">
+                <div class="toolbar-group" id="chapterButtons"></div>
+                <div class="toolbar-group">
+                    <button class="tool-btn" onclick="changeFontSize(-2)">A−</button>
+                    <button class="tool-btn" onclick="changeFontSize(2)">A+</button>
+                    <button class="tool-btn" onclick="setPaperTheme('dark')">🌑 Qora</button>
+                    <button class="tool-btn" onclick="setPaperTheme('sepia')">📜 Sepia</button>
+                    <button class="tool-btn" onclick="setPaperTheme('light')">☀️ Oq</button>
+                    <button class="tool-btn" style="background: var(--accent); color: #fff; border:none;" onclick="toggleAddChapterForm()">+ Bob qo‘shish</button>
+                </div>
+            </div>
+
+            <!-- Yangi bob qo'shish formasi -->
+            <div id="addChapterBox" style="display:none; margin-top: 14px; padding: 14px; border: 1px solid var(--border); border-radius: 12px;">
+                <h4 style="margin-bottom: 10px;">Ushbu kitobga yangi bob (yoki to‘liq matn) qo‘shish</h4>
+                <div class="form-group">
+                    <input type="text" id="newChapterTitle" class="form-input" placeholder="Bob nomi (masalan: 2-bob. Marg‘ilon safari)">
+                </div>
+                <div class="form-group">
+                    <textarea id="newChapterText" class="form-textarea" placeholder="Kitob matnini shu yerga nusxalab joylashtiring..."></textarea>
+                </div>
+                <button class="btn btn-read" style="padding: 10px 18px;" onclick="saveNewChapter()">💾 Saqlash va o‘qish</button>
+            </div>
+
+            <div class="reader-text" id="modalBody"></div>
+            <iframe id="pdfViewer" class="pdf-frame" style="display:none;"></iframe>
+        </div>
+    </div>
+
+    <!-- Yangi Kitob / PDF / MP3 Yuklash Oynasi -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content" style="max-width: 540px;">
+            <button class="close-modal" onclick="closeUploadModal()">✕</button>
+            <h2>📂 Yangi kitob yoki fayl qo‘shish</h2>
+            <p style="color: var(--text-muted); font-size: 13px; margin: 6px 0 16px;">Qurilmangizdagi PDF, TXT elektron kitob yoki MP3 audio faylni tanlang.</p>
+
+            <div class="form-group">
+                <label>Kitob nomi *</label>
+                <input type="text" id="upTitle" class="form-input" placeholder="Masalan: O‘tkan kunlar (To‘liq)">
+            </div>
+            <div class="form-group">
+                <label>Muallif *</label>
+                <input type="text" id="upAuthor" class="form-input" placeholder="Masalan: Abdulla Qodiriy">
+            </div>
+            <div class="form-group">
+                <label>Janr</label>
+                <select id="upCategory" class="form-select">
+                    <option value="Badiiy">Badiiy adabiyot</option>
+                    <option value="Biznes">Biznes va Rivojlanish</option>
+                    <option value="She’riyat">She’riyat</option>
+                    <option value="Tarix">Tarixiy</option>
+                    <option value="Ilmiy-ommabop">Ilmiy va Psixologiya</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Elektron kitob fayli (PDF yoki TXT)</label>
+                <input type="file" id="upBookFile" class="form-input" accept=".pdf,.txt">
+            </div>
+            <div class="form-group">
+                <label>Audio fayl (MP3 / OGG — ixtiyoriy)</label>
+                <input type="file" id="upAudioFile" class="form-input" accept="audio/*">
+            </div>
+            <div class="form-group">
+                <label>Yoki matnni to‘g‘ridan-to‘g‘ri kiriting (agar fayl tanlanmasa)</label>
+                <textarea id="upManualText" class="form-textarea" placeholder="Kitob matnini shu yerga yozing yoki joylashtiring..."></textarea>
+            </div>
+
+            <button class="btn btn-read" style="width:100%; padding: 12px; font-size: 15px;" onclick="addNewBookFromUpload()">✅ Kutubxonaga qo‘shish</button>
+        </div>
+    </div>
+
+    <!-- Pastki Audio Pleer -->
+    <div class="audio-bar" id="audioBar">
+        <div>
+            <strong id="playerTitle">Kitob nomi</strong>
+            <div id="playerAuthor" style="font-size: 12px; color: var(--text-muted);">Suhandon</div>
+        </div>
+        <div class="player-controls">
+            <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">⏸</button>
+        </div>
+        <div class="progress-wrap">
+            <input type="range" id="audioProgress" value="0" max="100" oninput="seekAudio(this.value)">
+        </div>
+        <audio id="realAudioPlayer"></audio>
+        <button onclick="closePlayer()" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:18px;">✕</button>
+    </div>
+
+    <script>
+        const defaultBooks = [
+            {
+                id: 1,
+                title: "Men: Bas qil, ey nafs!",
+                author: "Fotih Duman",
+                category: "Badiiy",
+                duration: "7 soat 15 daq",
+                cover: "covers/men-bas-qil-ey-nafs.webp",
+                color: "linear-gradient(135deg, #4d7c0f, #1a2e05)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Aziz Mahmud Xudoiy hayoti va ma’naviy kamolot yo‘lidan hikoya qiluvchi ushbu romanda insonning o‘z nafsi bilan kurashi, sabr-toqat va haqiqiy boylik nima ekani chuqur falsafiy-badiiy talqin etiladi." },
+                    { title: "1-bob", text: "Bursa qozisi Mahmud afandi o‘z davrining eng ilmli va nufuzli kishilaridan biri edi. Biroq qalbidagi bir savol unga tinchlik bermasdi: haqiqiy ilm va haqiqiy saodat nimada?.." }
+                ]
+            },
+            {
+                id: 2,
+                title: "Ikki eshik orasi",
+                author: "O‘tkir Hoshimov",
+                category: "Badiiy",
+                duration: "12 soat 40 daq",
+                cover: "covers/ikki-esik-orasi.webp",
+                color: "linear-gradient(135deg, #78716c, #292524)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Inson umri — ikki eshik orasidagi yo‘lga o‘xshaydi: biri tug‘ilish, ikkinchisi o‘lim. O‘tkir Hoshimovning ushbu shoh asarida urush yillaridagi o‘zbek xalqining matonati, sadoqati va taqdir sinovlari tasvirlanadi." },
+                    { title: "1-bob. Oqsoqol", text: "Qishloq chetidagi eski tegirmon yonida shivirlab oqayotgan ariq suvi xuddi o‘tgan kunlarning xotirasini so‘zlayotgandek edi..." }
+                ]
+            },
+            {
+                id: 3,
+                title: "Kecha va kunduz",
+                author: "Abdulhamid Cho‘lpon",
+                category: "Badiiy",
+                duration: "9 soat 10 daq",
+                cover: "covers/kecha-va-kunduz.webp",
+                color: "linear-gradient(135deg, #0d9488, #115e59)",
+                chapters: [
+                    { title: "Annotatsiya", text: "O‘zbek romanchiligining durdonalaridan biri. Asarda Zebi, Razzoq so‘fi va Miryoqub obrazlari orqali o‘tgan asr boshlaridagi ijtimoiy hayot, jaholat va uyg‘onish orzusi mahorat bilan ochib berilgan." },
+                    { title: "1-fasl. Bahor", text: "Har yil bir keladigan bahor sevinchi yana qishloq qizlarini yayratdi. Zebi dugonalari bilan birga tog‘ etagiga sayrga chiqishni orzu qilardi..." }
+                ]
+            },
+            {
+                id: 4,
+                title: "Mehrobdan chayon",
+                author: "Abdulla Qodiriy",
+                category: "Badiiy",
+                duration: "8 soat 30 daq",
+                cover: "covers/mehrobdan-chayon-radiospektakl.webp",
+                color: "linear-gradient(135deg, #0284c7, #1e3a8a)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Anvar va Ra’noning pok muhabbati, Xudoyorxon saroyidagi fitnalar hamda ilm-ma’rifatli yoshlarning adolatsizlikka qarshi kurashi haqida hikoya qiluvchi o‘lmas tarixiy-badiiy roman." }
+                ]
+            },
+            {
+                id: 5,
+                title: "Shaytanat (4-kitob)",
+                author: "Tohir Malik",
+                category: "Badiiy",
+                duration: "10 soat 50 daq",
+                cover: "covers/shaytanat-4-kitob.webp",
+                color: "linear-gradient(135deg, #064e3b, #022c22)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Asadbek va uning atrofidagi kimsalar taqdirining keskin burilishlari, jinoyat olamining tubanligi va insoniy vijdon azoblari davom etadigan to‘rtinchi kitob." }
+                ]
+            },
+            {
+                id: 6,
+                title: "Shaytanat (5-kitob)",
+                author: "Tohir Malik",
+                category: "Badiiy",
+                duration: "11 soat 20 daq",
+                cover: "covers/shaytanat-5-kitob.webp",
+                color: "linear-gradient(135deg, #14532d, #052e16)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Mashhur «Shaytanat» epopeyasining yakuniy qismi. Har bir qilmishning javobi borligi, qonun va adolat qaror topishi haqidagi yakuniy xulosalar." }
+                ]
+            },
+            {
+                id: 7,
+                title: "Jinoyat va jazo",
+                author: "Fyodor Dostoyevskiy",
+                category: "Badiiy",
+                duration: "16 soat 15 daq",
+                cover: "covers/jinoyat-va-jazo.webp",
+                color: "linear-gradient(135deg, #3f3f46, #18181b)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Rodion Raskolnikovning g‘ayriinsoniy nazariyasi, sodir etgan jinoyati va undan keyingi ruhiy iztiroblari orqali inson qalbining eng teran qatlamlarini tahlil qiluvchi jahon klassikasi." }
+                ]
+            },
+            {
+                id: 8,
+                title: "Stiv Jobs",
+                author: "Uolter Ayzekson",
+                category: "Biznes",
+                duration: "14 soat 05 daq",
+                cover: "covers/stiv-jobs.webp",
+                color: "linear-gradient(135deg, #334155, #0f172a)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Apple asoschisi Stiv Jobsning o‘zi bilan o‘tkazilgan qirqdan ortiq suhbatlar asosida yozilgan rasmiy biografiya. Innovatsiya, mukammallikka intilish va yetakchilik sirlari." }
+                ]
+            },
+            {
+                id: 9,
+                title: "Lider shaxsiyati",
+                author: "Brayan Treysi",
+                category: "Biznes",
+                duration: "5 soat 45 daq",
+                cover: "covers/lider-shaxsiyati.webp",
+                color: "linear-gradient(135deg, #475569, #1e293b)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Hayotda sizga faqat ikkita yo‘l beriladi: boshqalarga ta’sir o‘tkazish yoki boshqalarning sizga ta’sir o‘tkazishiga imkon berish! Haqiqiy yetakchi bo‘lishning amaliy tamoyillari." }
+                ]
+            },
+            {
+                id: 10,
+                title: "Ongingizni ozod qiling",
+                author: "Hidoyat Oqtoy",
+                category: "Ilmiy-ommabop",
+                duration: "4 soat 30 daq",
+                cover: "covers/ongingizni-ozod-qiling.webp",
+                color: "linear-gradient(135deg, #65a30d, #365314)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Hayotning asosi — bu o‘tib borayotgan lahzalardir. O‘tmishdagi xatolar va keraksiz qo‘rquvlardan xalos bo‘lib, bugungi kun bilan yashash psixologiyasi." }
+                ]
+            },
+            {
+                id: 11,
+                title: "Yulduzli tunlar",
+                author: "Pirimqul Qodirov",
+                category: "Tarix",
+                duration: "13 soat 30 daq",
+                cover: "covers/yulduzli-tunlar.webp",
+                color: "linear-gradient(135deg, #1d4ed8, #1e1b4b)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Zahiriddin Muhammad Boburning murakkab va shonli hayot yo‘li, Andijondan Hindistongacha bo‘lgan kurashlari, ilm-fan va adabiyotga qo‘shgan ulkan hissasi haqidagi mashhur tarixiy roman." }
+                ]
+            },
+            {
+                id: 12,
+                title: "Liderlar kitobi",
+                author: "Otabek Xasanov",
+                category: "Biznes",
+                duration: "6 soat 15 daq",
+                cover: "covers/liderlar-kitobi.webp",
+                color: "linear-gradient(135deg, #b91c1c, #450a0a)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Zamonaviy boshqaruv, jamoa tuzish, strategik fikrlash va shaxsiy samaradorlikni oshirish bo‘yicha o‘zbek tilidagi amaliy qo‘llanma." }
+                ]
+            },
+            {
+                id: 13,
+                title: "Shaytanat (1-kitob)",
+                author: "Tohir Malik",
+                category: "Badiiy",
+                duration: "9 soat 45 daq",
+                cover: "covers/shaytanat-1-kitob.webp",
+                color: "linear-gradient(135deg, #92400e, #451a03)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Elchinning achchiq qismati, Asadbekning o‘tmishi va shaytoniy o‘yinlar girdobiga tushib qolgan insonlar hayotidan hikoya qiluvchi birinchi kitob." }
+                ]
+            },
+            {
+                id: 14,
+                title: "Shaytanat (2-kitob)",
+                author: "Tohir Malik",
+                category: "Badiiy",
+                duration: "10 soat 10 daq",
+                cover: "covers/shaytanat-2-kitob.webp",
+                color: "linear-gradient(135deg, #78350f, #271003)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Voqealar rivoji yanada keskinlashib, niqoblar yechila boshlaydigan ikkinchi kitob. Qasos va adolat o‘rtasidagi nozik chegara." }
+                ]
+            },
+            {
+                id: 15,
+                title: "Sen bahorni sog‘inmadingmi",
+                author: "Abdulla Oripov",
+                category: "She’riyat",
+                duration: "2 soat 15 daq",
+                cover: "covers/sen-bahorni-sog-inmadingmi.webp",
+                color: "linear-gradient(135deg, #15803d, #052e16)",
+                chapters: [
+                    { title: "She’rlar", text: "Uyg‘ondi bog‘larda yana nafis kuy,\nYana daraxtlarda kurtaklar uyg‘oq...\nO‘zbekiston Qahramoni Abdulla Oripovning eng sara lirik she’rlari to‘plami." }
+                ]
+            },
+            {
+                id: 16,
+                title: "Men ko‘rgan Amerika",
+                author: "Muhammad Ali",
+                category: "Tarix",
+                duration: "5 soat 50 daq",
+                cover: "covers/men-ko-rgan-amerika.webp",
+                color: "linear-gradient(135deg, #0369a1, #0c4a6e)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Taniqli adib Muhammad Alining Amerika Qo‘shma Shtatlariga safari davomida ko‘rgan-kechirganlari, madaniyat, ta’lim va jamiyat hayoti haqidagi taassurotlari." }
+                ]
+            },
+            {
+                id: 17,
+                title: "1984",
+                author: "Jorj Oruell",
+                category: "Badiiy",
+                duration: "8 soat 55 daq",
+                cover: "covers/book-1984.webp",
+                color: "linear-gradient(135deg, #dc2626, #1f2937)",
+                chapters: [
+                    { title: "Annotatsiya", text: "«Katta Og‘a seni kuzatmoqda!» Totalitar tuzum, fikr erkinligi va inson irodasi ustidan nazorat o‘rnatilgan jamiyat haqidagi mashhur antiutopiya." }
+                ]
+            },
+            {
+                id: 18,
+                title: "Stalinga maktublar",
+                author: "Javlon Jovliyev",
+                category: "Tarix",
+                duration: "6 soat 40 daq",
+                cover: "covers/stalinga-maktublar.webp",
+                color: "linear-gradient(135deg, #991b1b, #1c1917)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Qatag‘on yillarining og‘riqli haqiqatlari, ziyolilar taqdiri va tarixiy xotira haqida ta’sirchan badiiy-publisistik asar." }
+                ]
+            },
+            {
+                id: 19,
+                title: "Boburiynoma",
+                author: "Xayriddin Sultonov",
+                category: "Tarix",
+                duration: "7 soat 25 daq",
+                cover: "covers/boburiynoma.webp",
+                color: "linear-gradient(135deg, #b45309, #1e3a8a)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Zahiriddin Muhammad Bobur siymosi, uning ilmiy-adabiy merosi va tarixiy izidan borib yozilgan ma’rifiy roman." }
+                ]
+            },
+            {
+                id: 20,
+                title: "Shayton",
+                author: "Abdulla Oripov",
+                category: "She’riyat",
+                duration: "1 soat 50 daq",
+                cover: "covers/shayton.webp",
+                color: "linear-gradient(135deg, #374151, #111827)",
+                chapters: [
+                    { title: "She’rlar", text: "Inson qalbidagi ezgulik va yovuzlik kurashi, nafs va iymon sinovlari haqidagi falsafiy she’rlar va dostonlar." }
+                ]
+            },
+            {
+                id: 21,
+                title: "O‘zbekiston",
+                author: "Abdulla Oripov",
+                category: "She’riyat",
+                duration: "2 soat 05 daq",
+                cover: "covers/o-zbekiston.webp",
+                color: "linear-gradient(135deg, #0284c7, #059669)",
+                chapters: [
+                    { title: "Qasida", text: "Yurtim, senga she’r bitdim bu kun,\nQiyosingni topmadim aslo...\nVatan madhi, istiqlol va milliy g‘urur tarannum etilgan she’riy majmua." }
+                ]
+            },
+            {
+                id: 22,
+                title: "Birinchi muhabbatim",
+                author: "Abdulla Oripov",
+                category: "She’riyat",
+                duration: "1 soat 45 daq",
+                cover: "covers/birinchi-muhabbatim.webp",
+                color: "linear-gradient(135deg, #be185d, #4c0519)",
+                chapters: [
+                    { title: "She’rlar", text: "Kechagi kun ortga qaytmaydi,\nMuhabbatning ilk bahori ham...\nYoshlik va pok tuyg‘ular haqidagi eng mashhur she’rlar to‘plami." }
+                ]
+            },
+            {
+                id: 23,
+                title: "Ota duosi",
+                author: "Abdulla Oripov",
+                category: "She’riyat",
+                duration: "1 soat 55 daq",
+                cover: "covers/ota-duosi.webp",
+                color: "linear-gradient(135deg, #57534e, #1c1917)",
+                chapters: [
+                    { title: "She’rlar", text: "Ota-onaga hurmat, farzandlik burchi va hayot hikmatlari aks etgan ta’sirchan she’riy asarlar." }
+                ]
+            },
+            {
+                id: 24,
+                title: "Pul psixologiyasi",
+                author: "Morgan Hauzel",
+                category: "Biznes",
+                duration: "5 soat 35 daq",
+                cover: "covers/pul-psixologiyasi.webp",
+                color: "linear-gradient(135deg, #16a34a, #064e3b)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Boylik, ochko‘zlik va baxt haqida eskirmas saboqlar. Moliyaviy muvaffaqiyat matematik formulalarga emas, balki insonning pulga bo‘lgan munosabati va xulq-atvoriga bog‘liq." }
+                ]
+            },
+            {
+                id: 25,
+                title: "Ozor berma",
+                author: "Henri Marsh",
+                category: "Ilmiy-ommabop",
+                duration: "7 soat 10 daq",
+                cover: "covers/ozor-berma.webp",
+                color: "linear-gradient(135deg, #e11d48, #4c0519)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Hayot, o‘lim va neyrojarrohlik haqida mashhur britaniyalik jarroh Henri Marshning samimiy va hayajonli xotiralari." }
+                ]
+            },
+            {
+                id: 26,
+                title: "Savdo san’ati",
+                author: "Grant Kardon",
+                category: "Biznes",
+                duration: "6 soat 20 daq",
+                cover: "covers/savdo-sanati.webp",
+                color: "linear-gradient(135deg, #dc2626, #7f1d1d)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Biznes va hayotda maqsadlaringizga erishish yo‘li. Ishontirish, muzokara olib borish va mijozlar bilan uzoq muddatli ishonch qurish sirlari." }
+                ]
+            },
+            {
+                id: 27,
+                title: "Yapon zobiti",
+                author: "Ato Hamdam, Leonid Chigrin",
+                category: "Tarix",
+                duration: "8 soat 05 daq",
+                cover: "covers/yapon-zobiti.webp",
+                color: "linear-gradient(135deg, #be123c, #1e293b)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Yutaro Todaning asirlikda boshdan kechirganlari, O‘zbekistondagi hayoti va xalqimizning bag‘rikengligi haqidagi hujjatli-badiiy asar." }
+                ]
+            },
+            {
+                id: 28,
+                title: "Propaganda",
+                author: "Eduard Berneys",
+                category: "Ilmiy-ommabop",
+                duration: "4 soat 10 daq",
+                cover: "covers/propaganda.webp",
+                color: "linear-gradient(135deg, #b91c1c, #450a0a)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Jamoatchilik fikrini boshqarish, marketing psixologiyasi va ommaviy axborot vositalarining ta’sir mexanizmlari haqidagi klassik asar." }
+                ]
+            },
+            {
+                id: 29,
+                title: "$100 bilan startap boshlash",
+                author: "Kris Gilbo",
+                category: "Biznes",
+                duration: "6 soat 50 daq",
+                cover: "covers/100-dollar-bilan-startap-boshlash.webp",
+                color: "linear-gradient(135deg, #ea580c, #7c2d12)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Sevimli ishingizdan daromad oling va kelajagingizni mustaqil quring! Katta sarmoyasiz kichik biznesni yo‘lga qo‘yish bo‘yicha 50 ta real keyslar." }
+                ]
+            },
+            {
+                id: 30,
+                title: "Bolalikdagi orzularga erishish",
+                author: "Rendi Paush",
+                category: "Ilmiy-ommabop",
+                duration: "5 soat 15 daq",
+                cover: "covers/bolalikdagi-orzularga-erishish.webp",
+                color: "linear-gradient(135deg, #4f46e5, #1e1b4b)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Professor Rendi Paushning mashhur «So‘nggi ma’ruza»si asosida yozilgan, vaqtning qadri, orzular sari intilish va hayotni sevishga undovchi kitob." }
+                ]
+            },
+            {
+                id: 31,
+                title: "O‘tkan kunlar",
+                author: "Abdulla Qodiriy",
+                category: "Badiiy",
+                duration: "8 soat 45 daq",
+                cover: "",
+                color: "linear-gradient(135deg, #b45309, #78350f)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Otabek va Kumushbibining fojiali muhabbati orqali o‘zbek xalqining tarixiy o‘tmishi va milliy qadriyatlarini aks ettiruvchi birinchi o‘zbek romani." }
+                ]
+            },
+            {
+                id: 32,
+                title: "Atom odatlar",
+                author: "Jeyms Klir",
+                category: "Biznes",
+                duration: "5 soat 20 daq",
+                cover: "",
+                color: "linear-gradient(135deg, #2563eb, #1e3a8a)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Har kuni atigi 1 foizga yaxshilanish yil oxiriga borib sizni 37 barobar kuchliroq qiladi. Yaxshi odatlarni shakllantirish va yomonlaridan voz kechish tizimi." }
+                ]
+            },
+            {
+                id: 33,
+                title: "Sariq devni minib",
+                author: "Xudoyberdi To‘xtaboyev",
+                category: "Badiiy",
+                duration: "6 soat 10 daq",
+                cover: "",
+                color: "linear-gradient(135deg, #059669, #064e3b)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Hoshimjonning sehrli qalpoqcha bilan boshidan kechirgan ajoyib sarguzashtlari orqali bilim va mehnatning qadrini o‘rgatuvchi qissa." }
+                ]
+            },
+            {
+                id: 34,
+                title: "Boy ota, kambag‘al ota",
+                author: "Robert Kiyosaki",
+                category: "Biznes",
+                duration: "6 soat 05 daq",
+                cover: "",
+                color: "linear-gradient(135deg, #0891b2, #164e63)",
+                chapters: [
+                    { title: "Annotatsiya", text: "Moliyaviy savodxonlik, aktiv va passivlar o‘rtasidagi farq hamda pulni boshqarish ko‘nikmalari haqidagi jahon bestsellari." }
+                ]
+            }
+        ];
+
+        // Saqlangan boblar va foydalanuvchi yuklagan kitoblarni yuklash
+        let savedChapters = JSON.parse(localStorage.getItem('mutolaa_chapters') || '{}');
+        let userBooks = JSON.parse(localStorage.getItem('mutolaa_user_books') || '[]');
+        let books = [...userBooks, ...defaultBooks.map(b => {
+            if (savedChapters[b.id]) {
+                return { ...b, chapters: [...b.chapters, ...savedChapters[b.id]] };
+            }
+            return b;
+        })];
+
+        let currentCategory = 'Barchasi';
+        let savedIds = JSON.parse(localStorage.getItem('mutolaa_saved') || '[]');
+        let activeBookId = null;
+        let currentFontSize = 18;
+        let isPlaying = false;
+        let progressInterval;
+
+        document.getElementById('totalBooksCount').innerText = books.length;
+        document.getElementById('savedCount').innerText = savedIds.length;
+
+        function renderBooks(list = books) {
+            const grid = document.getElementById('booksGrid');
+            grid.innerHTML = '';
+
+            if (list.length === 0) {
+                grid.innerHTML = '<p style="color: var(--text-muted); grid-column: 1/-1; text-align: center; padding: 40px;">Hech qanday kitob topilmadi.</p>';
+                return;
+            }
+
+            list.forEach(book => {
+                const isSaved = savedIds.includes(book.id);
+                const card = document.createElement('div');
+                card.className = 'book-card';
+                const imgHtml = book.cover
+                    ? `<img src="${book.cover}" class="cover-img" alt="${book.title}" onerror="this.style.display='none'">`
+                    : '';
+
+                card.innerHTML = `
+                    <div>
+                        <div class="book-cover" style="background: ${book.color}">
+                            ${imgHtml}
+                            <div class="cover-overlay">
+                                <div class="cover-top">
+                                    <span class="cover-brand">📖 mutolaa</span>
+                                    <span class="badge">🎧 ${book.duration}</span>
+                                </div>
+                                <div>
+                                    <div class="cover-title">${book.title}</div>
+                                    <div class="cover-author">${book.author}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="book-title">${book.title}</div>
+                        <div class="book-author">${book.author}</div>
+                    </div>
+                    <div class="book-actions">
+                        <button class="btn btn-read" onclick="openReader(${book.id})">📖 O‘qish</button>
+                        <button class="btn btn-audio" title="Audio tinglash" onclick="startAudio(${book.id})">🎧</button>
+                        <button class="btn btn-audio" title="Mutolaaxonaga saqlash" onclick="toggleSave(${book.id})">${isSaved ? '❤️' : '🔖'}</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterCategory(cat, el) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            filterBooks();
+        }
+
+        function filterBooks() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = books.filter(b => {
+                const matchCat = currentCategory === 'Barchasi' || b.category === currentCategory;
+                const matchQuery = b.title.toLowerCase().includes(query) || b.author.toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+            renderBooks(filtered);
+        }
+
+        function toggleSave(id) {
+            if (savedIds.includes(id)) {
+                savedIds = savedIds.filter(item => item !== id);
+            } else {
+                savedIds.push(id);
+            }
+            localStorage.setItem('mutolaa_saved', JSON.stringify(savedIds));
+            document.getElementById('savedCount').innerText = savedIds.length;
+            filterBooks();
+        }
+
+        function setTab(tab, el) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+
+            if (tab === 'saved') {
+                renderBooks(books.filter(b => savedIds.includes(b.id)));
+            } else if (tab === 'marra') {
+                alert(`Sizning marrangiz:\n• Kutubxonadagi jami kitoblar: ${books.length} ta\n• Mutolaaxonaga saqlanganlar: ${savedIds.length} ta\n• Kunlik maqsad: 30 daqiqa mutolaa`);
+            } else {
+                renderBooks(books);
+            }
+        }
+
+        /* Reader & Chapters */
+        function openReader(id) {
+            activeBookId = id;
+            const book = books.find(b => b.id === id);
+            document.getElementById('modalTitle').innerText = book.title;
+            document.getElementById('modalAuthor').innerText = `${book.author} • ${book.category}`;
+            document.getElementById('addChapterBox').style.display = 'none';
+
+            const pdfFrame = document.getElementById('pdfViewer');
+            const bodyBox = document.getElementById('modalBody');
+            const chContainer = document.getElementById('chapterButtons');
+            chContainer.innerHTML = '';
+
+            if (book.pdfUrl) {
+                bodyBox.style.display = 'none';
+                pdfFrame.style.display = 'block';
+                pdfFrame.src = book.pdfUrl;
+            } else {
+                pdfFrame.style.display = 'none';
+                bodyBox.style.display = 'block';
+                book.chapters.forEach((ch, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'tool-btn' + (idx === 0 ? ' active' : '');
+                    btn.innerText = ch.title;
+                    btn.onclick = () => {
+                        document.querySelectorAll('#chapterButtons .tool-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        bodyBox.innerText = ch.text;
+                    };
+                    chContainer.appendChild(btn);
+                });
+                bodyBox.innerText = book.chapters[0]?.text || "Matn kiritilmagan.";
+            }
+
+            document.getElementById('readerModal').style.display = 'flex';
+        }
+
+        function closeReader() {
+            document.getElementById('readerModal').style.display = 'none';
+            document.getElementById('pdfViewer').src = '';
+        }
+
+        function changeFontSize(delta) {
+            currentFontSize = Math.min(30, Math.max(14, currentFontSize + delta));
+            document.getElementById('modalBody').style.fontSize = currentFontSize + 'px';
+        }
+
+        function setPaperTheme(mode) {
+            const box = document.getElementById('readerContentBox');
+            box.classList.remove('paper-sepia', 'paper-light');
+            if (mode === 'sepia') box.classList.add('paper-sepia');
+            if (mode === 'light') box.classList.add('paper-light');
+        }
+
+        function toggleAddChapterForm() {
+            const box = document.getElementById('addChapterBox');
+            box.style.display = box.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function saveNewChapter() {
+            const title = document.getElementById('newChapterTitle').value.trim();
+            const text = document.getElementById('newChapterText').value.trim();
+            if (!title || !text) {
+                alert("Bob nomi va matnini kiriting!");
+                return;
+            }
+            const book = books.find(b => b.id === activeBookId);
+            if (!book.chapters) book.chapters = [];
+            book.chapters.push({ title, text });
+
+            if (!savedChapters[activeBookId]) savedChapters[activeBookId] = [];
+            savedChapters[activeBookId].push({ title, text });
+            localStorage.setItem('mutolaa_chapters', JSON.stringify(savedChapters));
+
+            document.getElementById('newChapterTitle').value = '';
+            document.getElementById('newChapterText').value = '';
+            openReader(activeBookId);
+        }
+
+        /* Upload Modal (PDF / TXT / MP3) */
+        function openUploadModal() {
+            document.getElementById('uploadModal').style.display = 'flex';
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').style.display = 'none';
+        }
+
+        function addNewBookFromUpload() {
+            const title = document.getElementById('upTitle').value.trim();
+            const author = document.getElementById('upAuthor').value.trim();
+            const category = document.getElementById('upCategory').value;
+            const bookFile = document.getElementById('upBookFile').files[0];
+            const audioFile = document.getElementById('upAudioFile').files[0];
+            const manualText = document.getElementById('upManualText').value.trim();
+
+            if (!title || !author) {
+                alert("Iltimos, kitob nomi va muallifini kiriting!");
+                return;
+            }
+
+            const newBook = {
+                id: Date.now(),
+                title,
+                author,
+                category,
+                duration: audioFile ? "Audio fayl" : "Elektron kitob",
+                cover: "",
+                color: "linear-gradient(135deg, #ea580c, #1e293b)",
+                chapters: [{ title: "To‘liq matn", text: manualText || "Fayl yuklandi." }]
+            };
+
+            if (audioFile) {
+                newBook.audioUrl = URL.createObjectURL(audioFile);
+            }
+
+            if (bookFile) {
+                if (bookFile.type === 'application/pdf') {
+                    newBook.pdfUrl = URL.createObjectURL(bookFile);
+                    finishAddBook(newBook, false);
+                } else {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        newBook.chapters = [{ title: "To‘liq matn", text: e.target.result }];
+                        finishAddBook(newBook, true);
+                    };
+                    reader.readAsText(bookFile);
+                    return;
+                }
+            } else {
+                finishAddBook(newBook, true);
+            }
+        }
+
+        function finishAddBook(book, persist) {
+            books.unshift(book);
+            if (persist && !book.pdfUrl && !book.audioUrl) {
+                userBooks.unshift(book);
+                localStorage.setItem('mutolaa_user_books', JSON.stringify(userBooks));
+            }
+            document.getElementById('totalBooksCount').innerText = books.length;
+            renderBooks();
+            closeUploadModal();
+            openReader(book.id);
+        }
+
+        /* Audio Player */
+        function startAudio(id) {
+            const book = books.find(b => b.id === id);
+            document.getElementById('playerTitle').innerText = book.title;
+            document.getElementById('playerAuthor').innerText = `${book.author} (${book.duration})`;
+            document.getElementById('audioBar').style.display = 'flex';
+            isPlaying = true;
+            document.getElementById('playPauseBtn').innerText = '⏸';
+
+            const audioEl = document.getElementById('realAudioPlayer');
+            const bar = document.getElementById('audioProgress');
+            clearInterval(progressInterval);
+
+            if (book.audioUrl) {
+                audioEl.src = book.audioUrl;
+                audioEl.play();
+                audioEl.ontimeupdate = () => {
+                    if (audioEl.duration) {
+                        bar.value = (audioEl.currentTime / audioEl.duration) * 100;
+                    }
+                };
+            } else {
+                audioEl.pause();
+                audioEl.src = '';
+                bar.value = 0;
+                progressInterval = setInterval(() => {
+                    if (isPlaying && bar.value < 100) {
+                        bar.value = Number(bar.value) + 1;
+                    }
+                }, 500);
+            }
+        }
+
+        function togglePlay() {
+            const audioEl = document.getElementById('realAudioPlayer');
+            isPlaying = !isPlaying;
+            document.getElementById('playPauseBtn').innerText = isPlaying ? '⏸' : '▶';
+            if (audioEl.src) {
+                isPlaying ? audioEl.play() : audioEl.pause();
+            }
+        }
+
+        function seekAudio(val) {
+            const audioEl = document.getElementById('realAudioPlayer');
+            if (audioEl.src && audioEl.duration) {
+                audioEl.currentTime = (val / 100) * audioEl.duration;
+            }
+        }
+
+        function closePlayer() {
+            const audioEl = document.getElementById('realAudioPlayer');
+            audioEl.pause();
+            clearInterval(progressInterval);
+            document.getElementById('audioBar').style.display = 'none';
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const isLight = document.body.classList.contains('light-mode');
+            document.getElementById('themeLabel').innerText = isLight ? '☀️ Kunduzgi rejim' : '🌙 Tungi rejim';
+        }
+
+        renderBooks();
+    </script>
+</body>
+</html>
